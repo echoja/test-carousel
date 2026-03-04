@@ -10,6 +10,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel"
 import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "./ui/button"
 
 export function CarouselWithApi() {
   const [api, setApi] = React.useState<CarouselApi>()
@@ -56,6 +57,11 @@ export function CarouselWithApi() {
           Slide {current} of {count}
         </p>
       </div>
+      <Button onClick={() => {
+        api?.scrollTo(2);
+      }}>
+        Go to Slide 3
+      </Button>
     </section>
   )
 }
