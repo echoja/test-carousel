@@ -14,25 +14,17 @@ import { Button } from "./ui/button"
 
 export function CarouselWithApi() {
   const [api, setApi] = React.useState<CarouselApi>()
-  const [current, setCurrent] = React.useState(0)
-  const [count, setCount] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!api) return
-
-    setCount(api.scrollSnapList().length)
-    setCurrent(api.selectedScrollSnap() + 1)
-
-    const onSelect = () => {
-      setCurrent(api.selectedScrollSnap() + 1)
-    }
-
-    api.on("select", onSelect)
-
-    return () => {
-      api.off("select", onSelect)
-    }
-  }, [api])
+  const subscribe = React.useCallback(
+    (notify: () => void) => {
+      api?.on("reInit", notify).on("select", notify)
+      return () => {
+        api?.off("reInit", notify).off("select", notify)
+      }
+    },
+    [api]
+  )
+  const current = React.useSyncExternalStore(subscribe, () => api ? api.selectedScrollSnap() + 1 : 0, () => 0)
+  const count = React.useSyncExternalStore(subscribe, () => api?.scrollSnapList().length ?? 0, () => 0)
 
   return (
     <section className="space-y-4">
